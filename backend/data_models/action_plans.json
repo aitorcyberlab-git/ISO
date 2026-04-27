@@ -1,0 +1,73 @@
+{
+    "title": "action_plans",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "Primary key, auto-increment"
+        },
+        "user_id": {
+            "type": "string",
+            "description": "User ID"
+        },
+        "audit_item_id": {
+            "type": "string",
+            "description": "ID of the audit checklist item (e.g. pd_01, ws_02)"
+        },
+        "section_name": {
+            "type": "string",
+            "description": "Name of the audit section"
+        },
+        "control_text": {
+            "type": "string",
+            "description": "Text description of the control"
+        },
+        "audit_status": {
+            "type": "string",
+            "description": "Audit status: no_cumple or parcial"
+        },
+        "action_description": {
+            "type": "string",
+            "description": "Description of the corrective action to take"
+        },
+        "priority": {
+            "type": "string",
+            "description": "Priority level: alta, media, baja"
+        },
+        "responsible": {
+            "type": "string",
+            "description": "Person responsible for the action"
+        },
+        "deadline": {
+            "type": "string",
+            "description": "Deadline date as YYYY-MM-DD string"
+        },
+        "status": {
+            "type": "string",
+            "description": "Task status: pendiente, en_progreso, completada"
+        },
+        "notes": {
+            "type": "string",
+            "description": "Additional notes or comments"
+        },
+        "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp"
+        },
+        "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp"
+        }
+    },
+    "required": [
+        "id",
+        "user_id",
+        "audit_item_id",
+        "control_text",
+        "action_description",
+        "priority",
+        "status"
+    ]
+}
