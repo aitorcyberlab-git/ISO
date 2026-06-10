@@ -25,6 +25,13 @@ async def initialize_mock_data():
         logger.warning("Database engine is not ready; skipping mock data initialization")
         return
 
+    # Seed the master local user
+    try:
+        from services.local_auth import seed_master_user
+        await seed_master_user()
+    except Exception as e:
+        logger.error(f"Failed to seed master user: {e}")
+
     if not MOCK_DATA_DIR.exists():
         logger.info("mock_data directory not found, skipping mock initialization")
         return

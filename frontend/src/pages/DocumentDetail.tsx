@@ -1,5 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { useState, useEffect, useCallback } from "react";
+import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { documents } from "@/data/documents";
@@ -12,8 +13,8 @@ import {
   applyCompanyData,
 } from "@/lib/storage";
 import { generateDocumentWordReport } from "@/lib/documentWordReport";
+import { useAutoSave } from "@/hooks/useAutoSave";
 import {
-  Shield,
   ArrowLeft,
   Download,
   CheckCircle2,
@@ -21,6 +22,7 @@ import {
   FileText,
   Save,
   Loader2,
+  AlertTriangle,
 } from "lucide-react";
 
 // Regex to find placeholder fields like [Something], [Completar], [Nombre], etc.
@@ -250,15 +252,12 @@ function renderInteractiveContent(
 }
 
 function buildFilledContent(content: string, fields: Record<string, string>): string {
-  // Rebuild the content replacing placeholders with filled values
   const lines = content.split("\n");
   let fieldCounter = 0;
   let tableElementCount = 0;
   let inTable = false;
   let tableRowIndex = -1;
-  let tableStartElementCount = 0;
   const resultLines: string[] = [];
-  const tableBuffer: string[] = [];
 
   const replaceInText = (text: string, lineKey: string): string => {
     let result = "";
@@ -273,7 +272,7 @@ function buildFilledContent(content: string, fields: Record<string, string>): st
       if (value && value.trim()) {
         result += value;
       } else {
-        result += match[0]; // Keep original placeholder
+        result += match[0];
       }
       lastIndex = re.lastIndex;
     }
@@ -288,10 +287,8 @@ function buildFilledContent(content: string, fields: Record<string, string>): st
     if (line.startsWith("|") && line.includes("|")) {
       if (!inTable) {
         inTable = true;
-        tableStartElementCount = tableElementCount;
         tableRowIndex = 0;
       }
-      // Process table cells
       const cells = line.split("|");
       const isSeparator = cells.slice(1, -1).every((c) => /^-+$/.test(c.trim()));
       if (isSeparator) {
@@ -299,30 +296,18 @@ function buildFilledContent(content: string, fields: Record<string, string>): st
         tableRowIndex++;
         continue;
       }
-
-      // Check if it's a body row (not header, not separator)
-      // Header is row 0, separator is row 1, body starts at row 2
-      const isBodyRow = tableRowIndex > 1 || (tableRowIndex === 0 ? false : true);
-      // Actually, we need to match the same logic as rendering
-      // In rendering: header = tableRows[0], body = tableRows.slice(1).filter(not separator)
-      // For field keys: body rows get tbl{elementCount}_r{ri}_c{ci}
-      // But this is complex. Simpler approach: just replace all placeholders in table cells
       const processedCells = cells.map((cell, ci) => {
-        if (ci === 0 || ci === cells.length - 1) return cell; // empty edges
+        if (ci === 0 || ci === cells.length - 1) return cell;
         const trimmed = cell.trim();
         if (PLACEHOLDER_RE.test(trimmed)) {
-          // Use a simple approach: replace placeholders with field values
           const tblLineKey = `tbl_r${tableRowIndex}_c${ci - 1}`;
-          // Reset regex
           PLACEHOLDER_RE.lastIndex = 0;
-          const replaced = trimmed;
           let m: RegExpExecArray | null;
           const re2 = new RegExp(PLACEHOLDER_RE.source, "g");
           let parts = "";
           let li = 0;
           while ((m = re2.exec(trimmed)) !== null) {
             parts += trimmed.slice(li, m.index);
-            // Try to find the field value by searching all fields
             const searchVal = Object.entries(fields).find(
               ([k, v]) => k.includes(`_r`) && k.includes(`_c${ci - 1}`) && v.trim()
             );
@@ -363,6 +348,21 @@ export default function DocumentDetail() {
   const [processedContent, setProcessedContent] = useState("");
   const [downloading, setDownloading] = useState(false);
 
+  // Auto-save callback
+  const autoSaveCallback = useCallback(() => {
+    if (doc) {
+      setDocFields(doc.id, fields);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    }
+  }, [doc, fields]);
+
+  const { lastSaved, isSaving, saveNow, markDirty, isDirty } = useAutoSave({
+    onSave: autoSaveCallback,
+    interval: 8000,
+    enabled: true,
+  });
+
   useEffect(() => {
     if (doc) {
       const progress = getDocumentProgress();
@@ -386,31 +386,35 @@ export default function DocumentDetail() {
         return next;
       });
       setSaved(false);
+      markDirty();
     },
-    []
+    [markDirty]
   );
 
   const handleSaveFields = useCallback(() => {
     if (doc) {
       setDocFields(doc.id, fields);
       setSaved(true);
+      saveNow();
       setTimeout(() => setSaved(false), 3000);
     }
-  }, [doc, fields]);
+  }, [doc, fields, saveNow]);
 
   if (!doc) {
     return (
-      <div className="min-h-screen bg-[#0F172A] text-slate-100 flex items-center justify-center">
-        <div className="text-center">
-          <FileText className="h-16 w-16 text-slate-600 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">Documento no encontrado</h2>
-          <Link to="/documents">
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-              Volver a Documentos
-            </Button>
-          </Link>
+      <Layout>
+        <div className="text-slate-100 flex items-center justify-center min-h-[60vh]">
+          <div className="text-center">
+            <FileText className="h-16 w-16 text-slate-600 mx-auto mb-4" />
+            <h2 className="text-xl font-bold text-white mb-2">Documento no encontrado</h2>
+            <Link to="/documents">
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                Volver a Documentos
+              </Button>
+            </Link>
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
@@ -418,6 +422,7 @@ export default function DocumentDetail() {
     const newState = !isCompleted;
     setDocumentCompleted(doc.id, newState);
     setIsCompleted(newState);
+    markDirty();
   };
 
   const downloadDocument = async () => {
@@ -481,54 +486,11 @@ export default function DocumentDetail() {
   };
 
   const filledCount = Object.values(fields).filter((v) => v && v.trim()).length;
-  // Count total placeholders in processed content
   const totalPlaceholders = (processedContent.match(PLACEHOLDER_RE) || []).length;
 
   return (
-    <div className="min-h-screen bg-[#0F172A] text-slate-100">
-      {/* Navigation */}
-      <nav className="border-b border-slate-700/50 bg-[#0F172A]/95 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              <Shield className="h-8 w-8 text-blue-500" />
-              <span className="text-xl font-bold">ISO 27001:2022</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link to="/">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Dashboard
-                </Button>
-              </Link>
-              <Link to="/documents">
-                <Button variant="ghost" className="text-white bg-slate-700/50">
-                  Documentos
-                </Button>
-              </Link>
-              <Link to="/checklist">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Anexo A
-                </Button>
-              </Link>
-              <Link to="/auditoria">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Auditoría
-                </Button>
-              </Link>
-              <Link to="/plan-accion">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Plan de Acción
-                </Button>
-              </Link>
-              <Link to="/empresa">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Empresa
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <Layout>
+      <div className="text-slate-100">
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back link */}
@@ -590,12 +552,32 @@ export default function DocumentDetail() {
           </div>
         </div>
 
-        {saved && (
-          <div className="mb-4 bg-green-500/10 border border-green-500/30 rounded-lg px-4 py-2 flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-green-400" />
-            <span className="text-green-400 text-sm">Progreso guardado correctamente</span>
-          </div>
-        )}
+        {/* Auto-save Status */}
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          {saved && (
+            <span className="text-green-400 flex items-center gap-1 text-sm animate-in fade-in">
+              <CheckCircle2 className="h-4 w-4" />
+              Guardado correctamente
+            </span>
+          )}
+          {isSaving && (
+            <span className="text-blue-400 flex items-center gap-1 text-sm">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              Auto-guardando...
+            </span>
+          )}
+          {!isSaving && isDirty && (
+            <span className="text-amber-400 flex items-center gap-1 text-sm">
+              <AlertTriangle className="h-3.5 w-3.5" />
+              Cambios sin guardar
+            </span>
+          )}
+          {lastSaved && !isDirty && !isSaving && (
+            <span className="text-slate-500 text-xs">
+              Último guardado: {lastSaved.toLocaleTimeString()}
+            </span>
+          )}
+        </div>
 
         {/* Info Banner */}
         <div className="mb-4 bg-blue-500/10 border border-blue-500/30 rounded-lg px-4 py-3">
@@ -619,5 +601,6 @@ export default function DocumentDetail() {
         </div>
       </div>
     </div>
+    </Layout>
   );
 }

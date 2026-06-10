@@ -1,0 +1,17 @@
+2026-06-10 02:31:58,551 - main - INFO - === Logging system initialized ===
+2026-06-10 02:31:58,551 - main - INFO - Log file: logs/app_20260610_023158.log
+2026-06-10 02:31:58,551 - main - INFO - Log level: INFO
+2026-06-10 02:31:58,552 - main - INFO - Timestamp: 20260610_023158
+2026-06-10 02:31:58,641 - main - INFO - Included router: routers.action_plans.router
+2026-06-10 02:31:59,483 - main - INFO - Included router: routers.aihub.router
+2026-06-10 02:31:59,494 - main - INFO - Included router: routers.auth.router
+2026-06-10 02:31:59,538 - main - INFO - Included router: routers.companies.router
+2026-06-10 02:31:59,539 - main - INFO - Included router: routers.health.router
+2026-06-10 02:31:59,566 - main - INFO - Included router: routers.local_auth.router
+2026-06-10 02:31:59,588 - main - INFO - Included router: routers.settings.router
+2026-06-10 02:31:59,627 - main - INFO - Included router: routers.storage.router
+2026-06-10 02:31:59,635 - main - INFO - Included router: routers.user.router
+2026-06-10 02:31:59,636 - main - INFO - === Application startup initiated ===
+2026-06-10 02:31:59,636 - services.database - INFO - Ignore creating tables
+2026-06-10 02:31:59,636 - services.mock_data - INFO - Ignore initialize data
+2026-06-10 02:31:59,636 - services.auth - INFO - Ignore initialize admin

@@ -8,23 +8,23 @@ set -e  # Exit immediately on error
 
 # Logging functions
 log_info() {
-    echo "[INFO] $(date '+%Y-%m-%d %H:%M:%S') $1"
+    echo "[INFO] $(date '+%Y-%m-%d %H:%M:%S') $1" >&2
 }
 
 log_success() {
-    echo "[SUCCESS] $(date '+%Y-%m-%d %H:%M:%S') $1"
+    echo "[SUCCESS] $(date '+%Y-%m-%d %H:%M:%S') $1" >&2
 }
 
 log_warning() {
-    echo "[WARNING] $(date '+%Y-%m-%d %H:%M:%S') $1"
+    echo "[WARNING] $(date '+%Y-%m-%d %H:%M:%S') $1" >&2
 }
 
 log_error() {
-    echo "[ERROR] $(date '+%Y-%m-%d %H:%M:%S') $1"
+    echo "[ERROR] $(date '+%Y-%m-%d %H:%M:%S') $1" >&2
 }
 
 log_debug() {
-    echo "[DEBUG] $(date '+%Y-%m-%d %H:%M:%S') $1"
+    echo "[DEBUG] $(date '+%Y-%m-%d %H:%M:%S') $1" >&2
 }
 
 # Get local IP address
@@ -56,91 +56,28 @@ get_local_ip() {
     echo "$ip"
 }
 
-# Check if port is available using multiple methods
+# Check if port is available (fast, minimal logging)
 is_port_available() {
     local port=$1
-    log_info "Checking port $port availability..." >&2
 
-    # Method 1: Use lsof to check for processes using the port
-    local lsof_available=true
+    # Use lsof as primary check (fastest and most reliable)
     if command -v lsof >/dev/null 2>&1; then
-        log_info "Using lsof to check port $port" >&2
-        local lsof_result
-        lsof_result=$(lsof -i :$port 2>&1)
-        log_info "lsof -i :$port result: '$lsof_result'" >&2
         if lsof -i :$port >/dev/null 2>&1; then
-            lsof_available=false
-            log_info "lsof detected port $port is in use" >&2
-        else
-            log_info "lsof detected port $port is free" >&2
+            return 1  # Port in use
         fi
-    else
-        log_warning "lsof not available, skipping lsof check" >&2
-        lsof_available="skipped"
+        return 0  # Port free
     fi
 
-    # Method 2: Use nc to test port connectivity
-    local nc_available=true
+    # Fallback: Use nc
     if command -v nc >/dev/null 2>&1; then
-        log_info "Using nc to test port $port connectivity" >&2
-        local nc_result
-        nc_result=$(nc -z localhost $port 2>&1)
-        log_info "nc -z localhost $port result: '$nc_result'" >&2
         if nc -z localhost $port 2>/dev/null; then
-            nc_available=false
-            log_info "nc detected port $port is in use" >&2
-        else
-            log_info "nc detected port $port is free" >&2
+            return 1  # Port in use
         fi
-    else
-        log_warning "nc not available, skipping nc check" >&2
-        nc_available="skipped"
+        return 0  # Port free
     fi
 
-    # Method 3: Use netstat to check for processes using the port
-    local netstat_available=true
-    if command -v netstat >/dev/null 2>&1; then
-        log_info "Using netstat to check port $port" >&2
-        local netstat_result
-        netstat_result=$(netstat -an 2>&1 | grep ":$port ")
-        log_info "netstat -an | grep ':$port ' result: '$netstat_result'" >&2
-        if echo "$netstat_result" | grep -q ":$port "; then
-            netstat_available=false
-            log_info "netstat detected port $port is in use" >&2
-        else
-            log_info "netstat detected port $port is free" >&2
-        fi
-    else
-        log_warning "netstat not available, skipping netstat check" >&2
-        netstat_available="skipped"
-    fi
-
-    # Port is available only if all available methods agree it's free
-    local available_methods=0
-    local free_methods=0
-    
-    if [ "$lsof_available" != "skipped" ]; then
-        available_methods=$((available_methods + 1))
-        [ "$lsof_available" = true ] && free_methods=$((free_methods + 1))
-    fi
-    
-    if [ "$nc_available" != "skipped" ]; then
-        available_methods=$((available_methods + 1))
-        [ "$nc_available" = true ] && free_methods=$((free_methods + 1))
-    fi
-    
-    if [ "$netstat_available" != "skipped" ]; then
-        available_methods=$((available_methods + 1))
-        [ "$netstat_available" = true ] && free_methods=$((free_methods + 1))
-    fi
-
-    if [ $free_methods -eq $available_methods ] && [ $available_methods -gt 0 ]; then
-        log_info "Port $port is confirmed available by all methods (lsof: $lsof_available, nc: $nc_available, netstat: $netstat_available)" >&2
-        return 0
-    else
-        log_info "Port $port is not available (lsof: $lsof_available, nc: $nc_available, netstat: $netstat_available)" >&2
-        return 1
-    fi
+    # Last resort: assume available
+    return 0
 }
 
 # Find process ID by port
@@ -842,14 +779,17 @@ process_env_with_placeholders_from_file() {
 find_available_port_pair() {
     local backend_start=$1
     local frontend_start=$2
-    local max_offset=10000
+    local max_offset=100
     local offset=0
+    
+    log_info "Finding available port pair starting from backend:$backend_start frontend:$frontend_start"
     
     while [ $offset -le $max_offset ]; do
         local backend_port=$((backend_start + offset))
         local frontend_port=$((frontend_start + offset))
         
         if is_port_available $backend_port && is_port_available $frontend_port; then
+            log_info "Found available port pair: backend=$backend_port frontend=$frontend_port"
             echo "$backend_port $frontend_port"
             return 0
         fi

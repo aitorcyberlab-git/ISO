@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import Layout from "@/components/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,7 @@ import {
   getCategoryStats,
   getDocumentProgress,
 } from "@/lib/storage";
+import { useI18n, interpolate } from "@/lib/i18n";
 import {
   Shield,
   FileText,
@@ -21,6 +23,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  Building2,
+  ClipboardCheck,
 } from "lucide-react";
 
 const HERO_IMG = "https://mgx-backend-cdn.metadl.com/generate/images/275444/2026-04-14/ms6xodyaafba/hero-shield-security.png";
@@ -31,6 +35,7 @@ const DASH_IMG = "https://mgx-backend-cdn.metadl.com/generate/images/275444/2026
 export default function Index() {
   const [stats, setStats] = useState(getOverallStats());
   const [docProgress, setDocProgress] = useState(getDocumentProgress());
+  const { t } = useI18n();
 
   useEffect(() => {
     setStats(getOverallStats());
@@ -42,50 +47,8 @@ export default function Index() {
   const docPercentage = totalDocs > 0 ? Math.round((completedDocs / totalDocs) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#0F172A] text-slate-100">
-      {/* Navigation */}
-      <nav className="border-b border-slate-700/50 bg-[#0F172A]/95 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              <Shield className="h-8 w-8 text-blue-500" />
-              <span className="text-xl font-bold">ISO 27001:2022</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link to="/">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Dashboard
-                </Button>
-              </Link>
-              <Link to="/documents">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Documentos
-                </Button>
-              </Link>
-              <Link to="/checklist">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Anexo A
-                </Button>
-              </Link>
-              <Link to="/auditoria">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Auditoría
-                </Button>
-              </Link>
-              <Link to="/plan-accion">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Plan de Acción
-                </Button>
-              </Link>
-              <Link to="/empresa">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">
-                  Empresa
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <Layout>
+      <div className="text-slate-100">
 
       {/* Hero Section */}
       <section className="relative overflow-hidden">
@@ -97,26 +60,37 @@ export default function Index() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
           <div className="text-center">
             <Badge className="mb-4 bg-blue-500/20 text-blue-400 border-blue-500/30 text-sm px-4 py-1">
-              Sistema de Gestión de Seguridad de la Información
+              {t.idx_badge}
             </Badge>
             <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-blue-400 bg-clip-text text-transparent">
-              ISO 27001:2022
+              {t.idx_title}
             </h1>
             <p className="text-lg text-slate-400 max-w-2xl mx-auto mb-8">
-              Gestiona todos los documentos y controles del Anexo A necesarios para la implementación
-              y certificación de tu SGSI.
+              {t.idx_subtitle}
             </p>
-            <div className="flex justify-center gap-4">
+            <div className="flex flex-wrap justify-center gap-4">
               <Link to="/documents">
                 <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 text-base">
                   <FileText className="mr-2 h-5 w-5" />
-                  Ver Documentos
+                  {t.idx_btn_documents}
                 </Button>
               </Link>
               <Link to="/checklist">
                 <Button variant="outline" className="border-slate-600 text-slate-200 hover:bg-slate-700/50 px-6 py-3 text-base !bg-transparent !hover:bg-slate-700/50">
                   <CheckSquare className="mr-2 h-5 w-5" />
-                  Checklist Anexo A
+                  {t.idx_btn_checklist}
+                </Button>
+              </Link>
+              <Link to="/empresas">
+                <Button variant="outline" className="border-slate-600 text-slate-200 hover:bg-slate-700/50 px-6 py-3 text-base !bg-transparent !hover:bg-slate-700/50">
+                  <Building2 className="mr-2 h-5 w-5" />
+                  {t.idx_btn_companies}
+                </Button>
+              </Link>
+              <Link to="/auditoria">
+                <Button className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 text-base">
+                  <ClipboardCheck className="mr-2 h-5 w-5" />
+                  {t.idx_btn_new_audit}
                 </Button>
               </Link>
             </div>
@@ -136,7 +110,7 @@ export default function Index() {
                 </Badge>
               </div>
               <h3 className="text-2xl font-bold text-white">{completedDocs}</h3>
-              <p className="text-slate-400 text-sm">Documentos Completados</p>
+              <p className="text-slate-400 text-sm">{t.idx_docs_completed}</p>
               <Progress value={docPercentage} className="mt-3 h-2 bg-slate-700" />
             </CardContent>
           </Card>
@@ -150,7 +124,7 @@ export default function Index() {
                 </Badge>
               </div>
               <h3 className="text-2xl font-bold text-white">{stats.completedControls}</h3>
-              <p className="text-slate-400 text-sm">Controles Completados</p>
+              <p className="text-slate-400 text-sm">{t.idx_controls_completed}</p>
               <Progress value={stats.controlPercentage} className="mt-3 h-2 bg-slate-700" />
             </CardContent>
           </Card>
@@ -160,11 +134,11 @@ export default function Index() {
               <div className="flex items-center justify-between mb-3">
                 <Clock className="h-8 w-8 text-amber-500" />
                 <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30">
-                  En Curso
+                  {t.idx_in_progress_badge}
                 </Badge>
               </div>
               <h3 className="text-2xl font-bold text-white">{stats.inProgressControls}</h3>
-              <p className="text-slate-400 text-sm">Controles En Progreso</p>
+              <p className="text-slate-400 text-sm">{t.idx_controls_in_progress}</p>
             </CardContent>
           </Card>
 
@@ -173,11 +147,11 @@ export default function Index() {
               <div className="flex items-center justify-between mb-3">
                 <AlertTriangle className="h-8 w-8 text-red-500" />
                 <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
-                  Pendientes
+                  {t.idx_pending_badge}
                 </Badge>
               </div>
               <h3 className="text-2xl font-bold text-white">{stats.pendingControls}</h3>
-              <p className="text-slate-400 text-sm">Controles Pendientes</p>
+              <p className="text-slate-400 text-sm">{t.idx_controls_pending}</p>
             </CardContent>
           </Card>
         </div>
@@ -189,18 +163,18 @@ export default function Index() {
           {/* Documents Overview */}
           <Card className="bg-[#1E293B] border-slate-700/50 overflow-hidden">
             <div className="relative h-40">
-              <img src={DOCS_IMG} alt="Documentos" className="w-full h-full object-cover opacity-40" />
+              <img src={DOCS_IMG} alt={t.idx_doc_library} className="w-full h-full object-cover opacity-40" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1E293B] to-transparent" />
               <div className="absolute bottom-4 left-6">
                 <h2 className="text-xl font-bold text-white flex items-center gap-2">
                   <FileText className="h-5 w-5 text-blue-500" />
-                  Biblioteca de Documentos
+                  {t.idx_doc_library}
                 </h2>
               </div>
             </div>
             <CardContent className="p-6">
               <p className="text-slate-400 mb-4">
-                {totalDocs} plantillas de documentos organizadas por cláusulas ISO 27001:2022.
+                {interpolate(t.idx_doc_library_desc, totalDocs)}
               </p>
               <div className="space-y-2 mb-4">
                 {categories.slice(0, 4).map((cat) => {
@@ -220,7 +194,7 @@ export default function Index() {
               </div>
               <Link to="/documents">
                 <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                  Ver Todos los Documentos
+                  {t.idx_view_all_docs}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
@@ -230,18 +204,18 @@ export default function Index() {
           {/* Annex A Overview */}
           <Card className="bg-[#1E293B] border-slate-700/50 overflow-hidden">
             <div className="relative h-40">
-              <img src={CHECK_IMG} alt="Checklist" className="w-full h-full object-cover opacity-40" />
+              <img src={CHECK_IMG} alt={t.idx_annex_checklist} className="w-full h-full object-cover opacity-40" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1E293B] to-transparent" />
               <div className="absolute bottom-4 left-6">
                 <h2 className="text-xl font-bold text-white flex items-center gap-2">
                   <CheckSquare className="h-5 w-5 text-green-500" />
-                  Checklist Anexo A
+                  {t.idx_annex_checklist}
                 </h2>
               </div>
             </div>
             <CardContent className="p-6">
               <p className="text-slate-400 mb-4">
-                93 controles del Anexo A organizados en 4 categorías principales.
+                {t.idx_annex_desc}
               </p>
               <div className="space-y-3 mb-4">
                 {annexCategories.map((cat) => {
@@ -264,7 +238,7 @@ export default function Index() {
               </div>
               <Link to="/checklist">
                 <Button className="w-full bg-green-600 hover:bg-green-700 text-white">
-                  Ver Checklist Completo
+                  {t.idx_view_full_checklist}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
@@ -283,10 +257,10 @@ export default function Index() {
               <div>
                 <h2 className="text-xl font-bold text-white flex items-center gap-2">
                   <TrendingUp className="h-5 w-5 text-blue-500" />
-                  Progreso General de Implementación
+                  {t.idx_overall_progress}
                 </h2>
                 <p className="text-slate-400 text-sm mt-1">
-                  Seguimiento del avance en la implementación del SGSI
+                  {t.idx_overall_progress_desc}
                 </p>
               </div>
             </div>
@@ -307,7 +281,7 @@ export default function Index() {
                   </svg>
                   <span className="absolute text-lg font-bold text-white">{docPercentage}%</span>
                 </div>
-                <p className="text-slate-300 font-medium">Documentos</p>
+                <p className="text-slate-300 font-medium">{t.idx_documents_label}</p>
                 <p className="text-slate-500 text-sm">{completedDocs} de {totalDocs}</p>
               </div>
 
@@ -325,7 +299,7 @@ export default function Index() {
                   </svg>
                   <span className="absolute text-lg font-bold text-white">{stats.controlPercentage}%</span>
                 </div>
-                <p className="text-slate-300 font-medium">Controles Anexo A</p>
+                <p className="text-slate-300 font-medium">{t.idx_annex_controls_label}</p>
                 <p className="text-slate-500 text-sm">{stats.completedControls} de {stats.totalControls}</p>
               </div>
 
@@ -345,8 +319,8 @@ export default function Index() {
                     {Math.round((docPercentage + stats.controlPercentage) / 2)}%
                   </span>
                 </div>
-                <p className="text-slate-300 font-medium">Progreso Total</p>
-                <p className="text-slate-500 text-sm">Promedio general</p>
+                <p className="text-slate-300 font-medium">{t.idx_total_progress}</p>
+                <p className="text-slate-500 text-sm">{t.idx_general_average}</p>
               </div>
             </div>
           </CardContent>
@@ -359,14 +333,15 @@ export default function Index() {
           <div className="flex items-center justify-center gap-2 mb-2">
             <Lock className="h-4 w-4 text-blue-500" />
             <span className="text-slate-400 text-sm">
-              ISO 27001:2022 - Sistema de Gestión de Seguridad de la Información
+              {t.idx_footer_title}
             </span>
           </div>
           <p className="text-slate-600 text-xs">
-            Las plantillas proporcionadas son guías de referencia. Adapte cada documento a las necesidades específicas de su organización.
+            {t.idx_footer_desc}
           </p>
         </div>
       </footer>
     </div>
+    </Layout>
   );
 }

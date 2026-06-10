@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
+import Layout from "@/components/Layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +26,6 @@ import { getAuditProgress, AuditItemData } from "@/lib/storage";
 import { client } from "@/lib/api";
 import { generateWordReport } from "@/lib/wordReport";
 import {
-  Shield,
   ListTodo,
   Plus,
   Save,
@@ -38,7 +38,6 @@ import {
   ArrowUpCircle,
   ArrowRightCircle,
   ArrowDownCircle,
-  Download,
   Filter,
   User,
   Calendar,
@@ -535,26 +534,8 @@ Genera el resumen ejecutivo completo.`;
   };
 
   return (
-    <div className="min-h-screen bg-[#0F172A] text-slate-100">
-      {/* Navigation */}
-      <nav className="border-b border-slate-700/50 bg-[#0F172A]/95 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              <Shield className="h-8 w-8 text-blue-500" />
-              <span className="text-xl font-bold">ISO 27001:2022</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link to="/"><Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">Dashboard</Button></Link>
-              <Link to="/documents"><Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">Documentos</Button></Link>
-              <Link to="/checklist"><Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">Anexo A</Button></Link>
-              <Link to="/auditoria"><Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">Auditoría</Button></Link>
-              <Link to="/plan-accion"><Button variant="ghost" className="text-white bg-slate-700/50">Plan de Acción</Button></Link>
-              <Link to="/empresa"><Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-700/50">Empresa</Button></Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <Layout>
+      <div className="text-slate-100">
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
@@ -968,5 +949,6 @@ Genera el resumen ejecutivo completo.`;
         </DialogContent>
       </Dialog>
     </div>
+    </Layout>
   );
 }

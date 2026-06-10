@@ -2,6 +2,7 @@ import logging
 import os
 import time
 
+import models  # noqa: F401 - ensure all models are registered before create_tables
 from core.database import db_manager
 from sqlalchemy import text
 

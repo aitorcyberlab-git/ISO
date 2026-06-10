@@ -91,6 +91,10 @@ export function setControlStatus(
   localStorage.setItem(CONTROL_PROGRESS_KEY, JSON.stringify(progress));
 }
 
+export function setAllControlProgress(progress: Record<string, ControlProgress>): void {
+  localStorage.setItem(CONTROL_PROGRESS_KEY, JSON.stringify(progress));
+}
+
 export function getControlStatus(controlId: string): ControlProgress | null {
   const progress = getControlProgress();
   return progress[controlId] || null;
@@ -109,6 +113,10 @@ export function getDocumentProgress(): Record<string, boolean> {
 export function setDocumentCompleted(docId: string, completed: boolean): void {
   const progress = getDocumentProgress();
   progress[docId] = completed;
+  localStorage.setItem(DOCUMENT_PROGRESS_KEY, JSON.stringify(progress));
+}
+
+export function setAllDocumentProgress(progress: Record<string, boolean>): void {
   localStorage.setItem(DOCUMENT_PROGRESS_KEY, JSON.stringify(progress));
 }
 

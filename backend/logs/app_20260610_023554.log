@@ -1,0 +1,19 @@
+2026-06-10 02:35:54,578 - main - INFO - === Logging system initialized ===
+2026-06-10 02:35:54,578 - main - INFO - Log file: logs/app_20260610_023554.log
+2026-06-10 02:35:54,578 - main - INFO - Log level: INFO
+2026-06-10 02:35:54,578 - main - INFO - Timestamp: 20260610_023554
+2026-06-10 02:35:54,672 - main - INFO - Included router: routers.action_plans.router
+2026-06-10 02:35:55,437 - main - INFO - Included router: routers.aihub.router
+2026-06-10 02:35:55,447 - main - INFO - Included router: routers.auth.router
+2026-06-10 02:35:55,491 - main - INFO - Included router: routers.companies.router
+2026-06-10 02:35:55,492 - main - INFO - Included router: routers.health.router
+2026-06-10 02:35:55,511 - main - INFO - Included router: routers.local_auth.router
+2026-06-10 02:35:55,529 - main - INFO - Included router: routers.settings.router
+2026-06-10 02:35:55,563 - main - INFO - Included router: routers.storage.router
+2026-06-10 02:35:55,570 - main - INFO - Included router: routers.user.router
+2026-06-10 02:35:55,571 - main - INFO - === Application startup initiated ===
+2026-06-10 02:35:55,572 - services.database - INFO - Ignore creating tables
+2026-06-10 02:35:55,572 - services.mock_data - INFO - Ignore initialize data
+2026-06-10 02:35:55,572 - services.auth - INFO - Ignore initialize admin
+2026-06-10 02:35:55,572 - services.local_auth - INFO - Ignore seeding master user (MGX_IGNORE_INIT_DB is set)
+2026-06-10 02:35:55,572 - main - INFO - === Application startup completed successfully ===

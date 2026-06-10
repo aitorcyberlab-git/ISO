@@ -1,0 +1,22 @@
+2026-06-10 02:32:19,542 - main - INFO - === Logging system initialized ===
+2026-06-10 02:32:19,542 - main - INFO - Log file: logs/app_20260610_023219.log
+2026-06-10 02:32:19,542 - main - INFO - Log level: INFO
+2026-06-10 02:32:19,542 - main - INFO - Timestamp: 20260610_023219
+2026-06-10 02:32:19,635 - main - INFO - Included router: routers.action_plans.router
+2026-06-10 02:32:20,553 - main - INFO - Included router: routers.aihub.router
+2026-06-10 02:32:20,564 - main - INFO - Included router: routers.auth.router
+2026-06-10 02:32:20,609 - main - INFO - Included router: routers.companies.router
+2026-06-10 02:32:20,628 - main - INFO - Included router: routers.health.router
+2026-06-10 02:32:20,650 - main - INFO - Included router: routers.local_auth.router
+2026-06-10 02:32:20,669 - main - INFO - Included router: routers.settings.router
+2026-06-10 02:32:20,707 - main - INFO - Included router: routers.storage.router
+2026-06-10 02:32:20,718 - main - INFO - Included router: routers.user.router
+2026-06-10 02:32:20,719 - main - INFO - === Application startup initiated ===
+2026-06-10 02:32:20,719 - services.database - INFO - Ignore creating tables
+2026-06-10 02:32:20,720 - services.mock_data - INFO - Ignore initialize data
+2026-06-10 02:32:20,720 - services.auth - INFO - Ignore initialize admin
+2026-06-10 02:32:20,720 - services.local_auth - INFO - Ignore seeding master user (MGX_IGNORE_INIT_DB is set)
+2026-06-10 02:32:20,720 - main - INFO - === Application startup completed successfully ===
+2026-06-10 02:34:23,093 - services.database - DEBUG - [DB_OP] Starting database close
+2026-06-10 02:34:23,093 - services.database - INFO - Database connections closed
+2026-06-10 02:34:23,093 - services.database - DEBUG - [DB_OP] Database close completed in 0.0004s

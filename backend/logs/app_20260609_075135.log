@@ -1,0 +1,12 @@
+2026-06-09 07:51:35,246 - main - INFO - === Logging system initialized ===
+2026-06-09 07:51:35,246 - main - INFO - Log file: logs/app_20260609_075135.log
+2026-06-09 07:51:35,247 - main - INFO - Log level: INFO
+2026-06-09 07:51:35,247 - main - INFO - Timestamp: 20260609_075135
+2026-06-09 07:51:35,883 - main - INFO - Included router: routers.action_plans.router
+2026-06-09 07:51:41,468 - main - INFO - Included router: routers.aihub.router
+2026-06-09 07:51:41,505 - main - INFO - Included router: routers.auth.router
+2026-06-09 07:51:41,648 - main - INFO - Included router: routers.companies.router
+2026-06-09 07:51:41,681 - main - INFO - Included router: routers.health.router
+2026-06-09 07:51:41,721 - main - INFO - Included router: routers.settings.router
+2026-06-09 07:51:41,845 - main - INFO - Included router: routers.storage.router
+2026-06-09 07:51:41,925 - main - INFO - Included router: routers.user.router

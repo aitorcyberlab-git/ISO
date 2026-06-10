@@ -16,6 +16,7 @@ from fastapi.routing import APIRouter
 from services.database import initialize_database, close_database
 from services.mock_data import initialize_mock_data
 from services.auth import initialize_admin_user
+from services.local_auth import seed_master_user
 # MODULE_IMPORTS_END
 
 
@@ -69,6 +70,7 @@ async def lifespan(app: FastAPI):
     await initialize_database()
     await initialize_mock_data()
     await initialize_admin_user()
+    await seed_master_user()
     # MODULE_STARTUP_END
 
     logger.info("=== Application startup completed successfully ===")
